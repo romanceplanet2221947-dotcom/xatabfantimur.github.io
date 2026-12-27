@@ -1,46 +1,94 @@
-<!-- Карточка игры Slime Rancher от Тимура -->
-<div style="background: rgba(30, 30, 30, 0.85); border: 2px solid #3a3a3a; border-radius: 12px; padding: 25px; max-width: 450px; font-family: 'Segoe UI', sans-serif; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
-    
-    <!-- Название игры -->
-    <h2 style="color: #00d2ff; font-size: 28px; margin-top: 0; margin-bottom: 10px;">Slime Rancher</h2>
-    
-    <!-- Теги и моды -->
-    <div style="background: #ff9900; color: #000; font-weight: bold; display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 13px; margin-bottom: 20px;">
-        Моды: SRML + More Commands
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xatabfantimur — репаки с модами</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+    body{background:#0d0f14;color:#f1f5f9}
+    header{background:#161a23;border-bottom:1px solid #262c3a;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+    .logo{font-size:22px;font-weight:800;color:#fff;text-decoration:none}.logo span{color:#fa0}
+    .row{display:flex;gap:10px}
+    input,textarea{background:#0d0f14;border:1px solid #262c3a;border-radius:8px;padding:9px 12px;color:#fff;font-size:14px;outline:none}
+    input:focus,textarea:focus{border-color:#00d4ff}
+    .btn-adm{background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff55;padding:9px 14px;border-radius:8px;font-weight:800;cursor:pointer}
+    main{max-width:1100px;margin:28px auto;padding:0 20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px}
+    .card{background:#161a23;border:1px solid #262c3a;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+    .badges{display:flex;gap:6px;flex-wrap:wrap}
+    .b-y{background:#fa0;color:#0d0f14;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px}
+    .b-c{background:#0d0f14;color:#00d4ff;border:1px solid #00d4ff44;font-size:12px;padding:3px 9px;border-radius:6px}
+    h2{font-size:21px;color:#00d4ff}
+    p{font-size:14px;color:#94a3b8;line-height:1.5;flex-grow:1}
+    .btn{display:block;width:100%;text-align:center;background:#fa0;color:#0d0f14;font-weight:800;padding:12px;border-radius:9px;text-decoration:none;border:none;cursor:pointer;text-transform:uppercase;font-size:13px}
+    .modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+    .modal.on{display:flex}
+    .box{background:#161a23;border:1px solid #262c3a;border-radius:14px;width:100%;max-width:400px;padding:20px;display:flex;flex-direction:column;gap:10px}
+    .top{display:flex;justify-content:space-between;align-items:center;color:#00d4ff;font-weight:800}
+    .err{color:#f87171;font-size:13px;display:none}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="#" class="logo">xatab<span>fantimur</span>.ru</a>
+    <div class="row">
+      <input id="q" placeholder="поиск...">
+      <button class="btn-adm" id="openBtn">ЗАЛИТЬ ИГРУ</button>
     </div>
-    
-    <!-- Описание -->
-    <p style="font-size: 15px; line-height: 1.6; color: #e0e0e0; margin-bottom: 25px;">
-        Классная игра про разноцветных слаймов! В этот репак я сам добавил установщик модов SRML и чит-команды.
-    </p>
-    
-    <!-- Интерактивная кнопка -->
-    <a href="#" id="downloadBtn" style="display: block; text-align: center; background: #ffaa00; color: #000; font-weight: bold; text-decoration: none; padding: 14px; border-radius: 6px; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(255, 170, 0, 0.2);">
-        Скачать Торрент
-    </a>
+  </header>
 
-</div>
+  <main>
+    <div class="grid" id="grid">
+      <article class="card">
+        <div class="badges"><span class="b-y">Моды: SRML + More Commands</span><span class="b-c">RePack</span></div>
+        <h2>Slime Rancher</h2>
+        <p>Классная игра про разноцветных слаймов! В этот репак я сам добавил установщик модов SRML и чит-команды.</p>
+        <a href="#" class="btn">скачать торрент</a>
+      </article>
+    </div>
+  </main>
 
-<!-- Скрипт перенаправления на Яндекс Диск -->
-<script>
-    document.getElementById('downloadBtn').addEventListener('click', function(event) {
-        event.preventDefault(); // Защита от стандартного перехода
-        
-        // Сюда между кавычек вставь свою реальную ссылку на Яндекс Диск:
-        var yandexDiskUrl = "https://disk.yandex.ru/d/mvR8x4kK5uFsxQ"; 
-        
-        // Открывает скачивание в новой вкладке, чтобы сайт не закрывался
-        window.open(yandexDiskUrl, '_blank'); 
-    });
-</script>
+  <div class="modal" id="modal">
+    <div class="box" id="authBox">
+      <div class="top"><span>вход</span><span style="cursor:pointer" id="c1">&times;</span></div>
+      <input type="password" id="pass" placeholder="пароль">
+      <div class="err" id="e1">неверный пароль</div>
+      <button class="btn" id="loginBtn">войти</button>
+    </div>
 
-<!-- Эффекты красивого наведения для кнопки -->
-<style>
-    #downloadBtn:hover {
-        background: #ffcc00 !important;
-        box-shadow: 0 0 20px rgba(255, 204, 0, 0.6) !important;
-        transform: translateY(-2px);
-        cursor: pointer;
-    }
-</style>
+    <form class="box" id="formBox" style="display:none">
+      <div class="top"><span>залить репак</span><span style="cursor:pointer" id="c2">&times;</span></div>
+      <input id="t" required placeholder="название игры *">
+      <input id="m" placeholder="моды (необязательно)">
+      <textarea id="d" rows="3" placeholder="описание"></textarea>
+      <input type="file" id="f" accept=".torrent">
+      <input id="l" placeholder="или ссылка на торрент">
+      <div class="err" id="e2">выбери .torrent или вставь ссылку</div>
+      <button type="submit" class="btn">залить и скачать index.html</button>
+    </form>
+  </div>
 
+  <script>
+    const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let ok=0;
+    $('q').oninput=e=>{const v=e.target.value.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(v)?'flex':'none')};
+    $('openBtn').onclick=()=>{$('modal').classList.add('on');$('authBox').style.display=ok?'none':'flex';$('formBox').style.display=ok?'flex':'none'};
+    $('c1').onclick=$('c2').onclick=()=>$('modal').classList.remove('on');
+    $('loginBtn').onclick=()=>{$('pass').value==='Kortex'?(ok=1,$('authBox').style.display='none',$('formBox').style.display='flex'):$('e1').style.display='block'};
+    $('formBox').onsubmit=async e=>{
+      e.preventDefault();
+      const file=$('f').files[0];
+      let link=$('l').value.trim(),dl='';
+      if(file){link=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});dl=` download="${esc(file.name)}"`}
+      if(!link)return $('e2').style.display='block';
+      const mod=$('m').value.trim()?`<span class="b-y">${esc($('m').value.trim())}</span>`:'';
+      $('grid').insertAdjacentHTML('afterbegin',`<article class="card"><div class="badges">${mod}<span class="b-c">RePack</span></div><h2>${esc($('t').value.trim())}</h2><p>${esc($('d').value.trim())}</p><a href="${link}" class="btn"${dl}>скачать торрент</a></article>`);
+      $('formBox').reset();$('modal').classList.remove('on');
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'}));
+      a.download='index.html';a.click();
+    };
+  </script>
+</body>
+</html>
