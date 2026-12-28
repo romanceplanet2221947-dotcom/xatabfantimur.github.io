@@ -40,14 +40,7 @@
   </header>
 
   <main>
-    <div class="grid" id="grid">
-      <article class="card">
-        <div class="badges"><span class="b-y">Моды: SRML + More Commands</span><span class="b-c">RePack</span></div>
-        <h2>Slime Rancher</h2>
-        <p>Классная игра про разноцветных слаймов! В этот репак я сам добавил установщик модов SRML и чит-команды.</p>
-        <a href="#" class="btn">скачать торрент</a>
-      </article>
-    </div>
+    <div class="grid" id="grid"></div>
   </main>
 
   <div class="modal" id="modal">
@@ -74,6 +67,7 @@
   <script>
     const SUPABASE_URL = 'https://supabase.co';
     const SUPABASE_KEY = 'sb_publishable_6Sydu3u91_zCnnEX2pZBIg_I1R4Romt';
+    const ADMIN_PASS = 'Kortex';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const $ = id => document.getElementById(id);
@@ -98,9 +92,8 @@
         console.error('Ошибка загрузки:', error);
         return;
       }
-      if (data && data.length > 0) {
-        const defaultCard = $('grid').innerHTML;
-        $('grid').innerHTML = data.map(renderCard).join('') + defaultCard;
+      if (data) {
+        $('grid').innerHTML = data.map(renderCard).join('');
       }
     }
 
@@ -120,7 +113,7 @@
     $('c1').onclick = $('c2').onclick = () => $('modal').classList.remove('on');
 
     $('loginBtn').onclick = () => {
-      if ($('pass').value === 'Kortex') {
+      if ($('pass').value === ADMIN_PASS) {
         ok = 1;
         $('authBox').style.display = 'none';
         $('formBox').style.display = 'flex';
