@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>xatabfantimur — репаки с модами</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23161a23'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23ffaa00' stroke-width='4'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='900' font-size='38' fill='%23ffaa00'%3EX%3C/text%3E%3C/svg%3E">
   <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
     body{background:#0d0f14;color:#f1f5f9}
     header{background:#161a23;border-bottom:1px solid #262c3a;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
-    .logo{font-size:22px;font-weight:800;color:#fff;text-decoration:none}.logo span{color:#fa0}
+    .logo{font-size:22px;font-weight:800;color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px}.logo span{color:#fa0}
     .row{display:flex;gap:10px}
     input,textarea{background:#0d0f14;border:1px solid #262c3a;border-radius:8px;padding:9px 12px;color:#fff;font-size:14px;outline:none}
     input:focus,textarea:focus{border-color:#00d4ff}
@@ -32,10 +33,13 @@
 </head>
 <body>
   <header>
-    <a href="#" class="logo">xatab<span>fantimur</span>.ru</a>
+    <a href="#" class="logo">
+      <svg width="30" height="30" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0d0f14"/><rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#ffaa00" stroke-width="4"/><text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="900" font-size="38" fill="#ffaa00">X</text></svg>
+      <div>xatab<span>fantimur</span>.ru</div>
+    </a>
     <div class="row">
       <input id="q" placeholder="поиск...">
-      <button class="btn-adm" id="openBtn">ЗАЛИТЬ ИГРУ</button>
+      <button class="btn-adm" id="openBtn" type="button">ЗАЛИТЬ ИГРУ</button>
     </div>
   </header>
 
@@ -48,7 +52,7 @@
       <div class="top"><span>вход</span><span style="cursor:pointer" id="c1">&times;</span></div>
       <input type="password" id="pass" placeholder="пароль">
       <div class="err" id="e1">неверный пароль</div>
-      <button class="btn" id="loginBtn">войти</button>
+      <button class="btn" id="loginBtn" type="button">войти</button>
     </div>
 
     <form class="box" id="formBox" style="display:none">
@@ -56,9 +60,9 @@
       <input id="t" required placeholder="название игры *">
       <input id="m" placeholder="моды (необязательно)">
       <textarea id="d" rows="3" placeholder="описание"></textarea>
-      <input type="file" id="f" accept=".torrent">
+      <input type="file" id="f" accept=".torrent,.exe,.zip,.rar">
       <input id="l" placeholder="или ссылка на торрент / скачивание">
-      <div class="err" id="e2">выбери .torrent или вставь ссылку</div>
+      <div class="err" id="e2">выбери файл или вставь ссылку</div>
       <button type="submit" class="btn" id="subBtn">залить на сайт</button>
     </form>
   </div>
@@ -68,11 +72,41 @@
     const SUPABASE_URL = 'https://supabase.co';
     const SUPABASE_KEY = 'sb_publishable_6Sydu3u91_zCnnEX2pZBIg_I1R4Romt';
     const ADMIN_PASS = 'Kortex';
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const $ = id => document.getElementById(id);
     const esc = s => (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     let ok = 0;
+
+    $('openBtn').onclick = () => {
+      $('modal').classList.add('on');
+      $('authBox').style.display = ok ? 'none' : 'flex';
+      $('formBox').style.display = ok ? 'flex' : 'none';
+    };
+
+    $('c1').onclick = $('c2').onclick = () => $('modal').classList.remove('on');
+
+    $('loginBtn').onclick = () => {
+      if ($('pass').value === ADMIN_PASS) {
+        ok = 1;
+        $('e1').style.display = 'none';
+        $('authBox').style.display = 'none';
+        $('formBox').style.display = 'flex';
+      } else {
+        $('e1').style.display = 'block';
+      }
+    };
+
+    $('q').oninput = e => {
+      const v = e.target.value.toLowerCase();
+      document.querySelectorAll('.card').forEach(c => {
+        c.style.display = c.innerText.toLowerCase().includes(v) ? 'flex' : 'none';
+      });
+    };
+
+    let db = null;
+    if (window.supabase && SUPABASE_KEY !== 'ВСТАВЬ_СЮДА_СВОЙ_КЛЮЧ_ИЗ_SUPABASE') {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    }
 
     function renderCard(game) {
       const mod = game.mods ? `<span class="b-y">${esc(game.mods)}</span>` : '';
@@ -87,6 +121,7 @@
     }
 
     async function loadGames() {
+      if (!db) return;
       const { data, error } = await db.from('games').select('*').order('id', { ascending: false });
       if (error) {
         console.error('Ошибка загрузки:', error);
@@ -97,34 +132,16 @@
       }
     }
 
-    $('q').oninput = e => {
-      const v = e.target.value.toLowerCase();
-      document.querySelectorAll('.card').forEach(c => {
-        c.style.display = c.innerText.toLowerCase().includes(v) ? 'flex' : 'none';
-      });
-    };
-
-    $('openBtn').onclick = () => {
-      $('modal').classList.add('on');
-      $('authBox').style.display = ok ? 'none' : 'flex';
-      $('formBox').style.display = ok ? 'flex' : 'none';
-    };
-
-    $('c1').onclick = $('c2').onclick = () => $('modal').classList.remove('on');
-
-    $('loginBtn').onclick = () => {
-      if ($('pass').value === ADMIN_PASS) {
-        ok = 1;
-        $('authBox').style.display = 'none';
-        $('formBox').style.display = 'flex';
-      } else {
-        $('e1').style.display = 'block';
-      }
-    };
-
     $('formBox').onsubmit = async e => {
       e.preventDefault();
       $('e2').style.display = 'none';
+
+      if (!db) {
+        $('e2').textContent = 'ошибка: не вставлен SUPABASE_KEY в коде';
+        $('e2').style.display = 'block';
+        return;
+      }
+
       const file = $('f').files[0];
       let link = $('l').value.trim();
 
@@ -137,7 +154,7 @@
       }
 
       if (!link) {
-        $('e2').textContent = 'выбери .torrent или вставь ссылку';
+        $('e2').textContent = 'выбери файл или вставь ссылку';
         $('e2').style.display = 'block';
         return;
       }
