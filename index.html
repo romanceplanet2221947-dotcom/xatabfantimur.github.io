@@ -22,6 +22,7 @@
     h2{font-size:21px;color:#00d4ff}
     p{font-size:14px;color:#94a3b8;line-height:1.5;flex-grow:1}
     .btn{display:block;width:100%;text-align:center;background:#fa0;color:#0d0f14;font-weight:800;padding:12px;border-radius:9px;text-decoration:none;border:none;cursor:pointer;text-transform:uppercase;font-size:13px}
+    .btn:disabled{opacity:0.6;cursor:wait}
     .modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
     .modal.on{display:flex}
     .box{background:#161a23;border:1px solid #262c3a;border-radius:14px;width:100%;max-width:400px;padding:20px;display:flex;flex-direction:column;gap:10px}
@@ -63,32 +64,119 @@
       <input id="m" placeholder="моды (необязательно)">
       <textarea id="d" rows="3" placeholder="описание"></textarea>
       <input type="file" id="f" accept=".torrent">
-      <input id="l" placeholder="или ссылка на торрент">
+      <input id="l" placeholder="или ссылка на торрент / скачивание">
       <div class="err" id="e2">выбери .torrent или вставь ссылку</div>
-      <button type="submit" class="btn">залить и скачать index.html</button>
+      <button type="submit" class="btn" id="subBtn">залить на сайт</button>
     </form>
   </div>
 
+  <script src="https://jsdelivr.net"></script>
   <script>
-    const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    let ok=0;
-    $('q').oninput=e=>{const v=e.target.value.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(v)?'flex':'none')};
-    $('openBtn').onclick=()=>{$('modal').classList.add('on');$('authBox').style.display=ok?'none':'flex';$('formBox').style.display=ok?'flex':'none'};
-    $('c1').onclick=$('c2').onclick=()=>$('modal').classList.remove('on');
-    $('loginBtn').onclick=()=>{$('pass').value==='Kortex'?(ok=1,$('authBox').style.display='none',$('formBox').style.display='flex'):$('e1').style.display='block'};
-    $('formBox').onsubmit=async e=>{
-      e.preventDefault();
-      const file=$('f').files[0];
-      let link=$('l').value.trim(),dl='';
-      if(file){link=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});dl=` download="${esc(file.name)}"`}
-      if(!link)return $('e2').style.display='block';
-      const mod=$('m').value.trim()?`<span class="b-y">${esc($('m').value.trim())}</span>`:'';
-      $('grid').insertAdjacentHTML('afterbegin',`<article class="card"><div class="badges">${mod}<span class="b-c">RePack</span></div><h2>${esc($('t').value.trim())}</h2><p>${esc($('d').value.trim())}</p><a href="${link}" class="btn"${dl}>скачать торрент</a></article>`);
-      $('formBox').reset();$('modal').classList.remove('on');
-      const a=document.createElement('a');
-      a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'}));
-      a.download='index.html';a.click();
+    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_6Sydu3u91_zCnnEX2pZBIg_I1R4Romt';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const $ = id => document.getElementById(id);
+    const esc = s => (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let ok = 0;
+
+    function renderCard(game) {
+      const mod = game.mods ? `<span class="b-y">${esc(game.mods)}</span>` : '';
+      const isDataUrl = (game.torrent_url || '').startsWith('data:');
+      const dl = isDataUrl ? ` download="${esc(game.title)}.torrent"` : '';
+      return `<article class="card">
+        <div class="badges">${mod}<span class="b-c">RePack</span></div>
+        <h2>${esc(game.title)}</h2>
+        <p>${esc(game.description)}</p>
+        <a href="${esc(game.torrent_url)}" class="btn"${dl}>скачать торрент</a>
+      </article>`;
+    }
+
+    async function loadGames() {
+      const { data, error } = await db.from('games').select('*').order('id', { ascending: false });
+      if (error) {
+        console.error('Ошибка загрузки:', error);
+        return;
+      }
+      if (data && data.length > 0) {
+        const defaultCard = $('grid').innerHTML;
+        $('grid').innerHTML = data.map(renderCard).join('') + defaultCard;
+      }
+    }
+
+    $('q').oninput = e => {
+      const v = e.target.value.toLowerCase();
+      document.querySelectorAll('.card').forEach(c => {
+        c.style.display = c.innerText.toLowerCase().includes(v) ? 'flex' : 'none';
+      });
     };
+
+    $('openBtn').onclick = () => {
+      $('modal').classList.add('on');
+      $('authBox').style.display = ok ? 'none' : 'flex';
+      $('formBox').style.display = ok ? 'flex' : 'none';
+    };
+
+    $('c1').onclick = $('c2').onclick = () => $('modal').classList.remove('on');
+
+    $('loginBtn').onclick = () => {
+      if ($('pass').value === 'Kortex') {
+        ok = 1;
+        $('authBox').style.display = 'none';
+        $('formBox').style.display = 'flex';
+      } else {
+        $('e1').style.display = 'block';
+      }
+    };
+
+    $('formBox').onsubmit = async e => {
+      e.preventDefault();
+      $('e2').style.display = 'none';
+      const file = $('f').files[0];
+      let link = $('l').value.trim();
+
+      if (file) {
+        link = await new Promise(r => {
+          const fr = new FileReader();
+          fr.onload = () => r(fr.result);
+          fr.readAsDataURL(file);
+        });
+      }
+
+      if (!link) {
+        $('e2').textContent = 'выбери .torrent или вставь ссылку';
+        $('e2').style.display = 'block';
+        return;
+      }
+
+      const btn = $('subBtn');
+      btn.disabled = true;
+      btn.textContent = 'заливаем...';
+
+      const newGame = {
+        title: $('t').value.trim(),
+        mods: $('m').value.trim(),
+        description: $('d').value.trim(),
+        torrent_url: link
+      };
+
+      const { error } = await db.from('games').insert([newGame]);
+
+      btn.disabled = false;
+      btn.textContent = 'залить на сайт';
+
+      if (error) {
+        $('e2').textContent = 'ошибка базы: ' + error.message;
+        $('e2').style.display = 'block';
+        return;
+      }
+
+      $('grid').insertAdjacentHTML('afterbegin', renderCard(newGame));
+      $('formBox').reset();
+      $('modal').classList.remove('on');
+    };
+
+    loadGames();
   </script>
 </body>
 </html>
